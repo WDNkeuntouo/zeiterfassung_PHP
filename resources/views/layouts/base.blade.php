@@ -9,9 +9,13 @@
     @vite('resources/css/app.css')
 </head>
 
-<body class="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-violet-600 antialiased text-gray-800 p-4">
+<body class="min-h-screen bg-[#f5f8ff] antialiased text-[#0a1f4d]">
 
-@yield('container')
+<x-sidebar/>
+
+<div class="md:ml-[248px] min-h-screen relative transition-all duration-300">
+    @yield('container')
+</div>
 
 </body>
 </html>
