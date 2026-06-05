@@ -1,4 +1,12 @@
-@props(['name', 'type' => 'text', 'label', 'placeholder' => '', 'icon' => null, 'message'])
+@props([
+    'name',
+    'type' => 'text',
+    'label' => '',
+    'placeholder' => '',
+    'icon' => null,
+    'message' => null,
+    'value' => '',
+])
 
 <div class="mb-4">
     <!-- Label (Devient rouge s'il y a une erreur) -->
@@ -24,10 +32,10 @@
         <!-- Input Field -->
         <input
             type="{{ $type }}"
-            id="{{ $name }}"
             name="{{ $name }}"
             placeholder="{{ $placeholder }}"
-            value="{{ old($name) }}"
+            value="{{ old($name, $value) }}"
+            {{ $attributes->merge(['id' => $name]) }}
             class="flex-1 bg-transparent border-none outline-none py-[13px] px-[14px] text-[14.5px] w-full @error($name) text-red-600 placeholder-red-300 @else text-[#0a1f4d] placeholder-[#9fb0d4] @enderror"
         >
     </div>

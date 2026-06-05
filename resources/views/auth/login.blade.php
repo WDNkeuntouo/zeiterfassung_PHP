@@ -161,7 +161,7 @@
                 </svg>
             </x-slot>
         </x-input>
-        <x-buton title="Anmelden"/>
+        <x-button title="Anmelden"/>
         @section('changeLink')
 
             <a href="/auth/password/reset" class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline transition duration-200">

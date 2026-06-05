@@ -15,6 +15,14 @@ Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(f
     Route::post('/password/reset', 'onPasswordReset')->name('onPassword.reset');
 });
 
-Route::prefix('zeiteingabe')->name('zeiteingabe')->controller(zeiteingabeController::class)->group(function () {
-   Route::get('/', 'zeiteingabe')->name('show');
+Route::prefix('timeentry')->name('timeEntry')->controller(zeiteingabeController::class)->group(function () {
+   Route::get('/', 'fillTimeEntry')->name('show');
+
+
+   Route::post('/create', 'createTimeEntry')->name('create');
+});
+
+
+Route::prefix('year')->name('year.')->controller(\App\Http\Controllers\ArbeitzeitJahrMonatController::class)->group(function () {
+    Route::get('/', 'allYear')->name('show');
 });
