@@ -42,11 +42,6 @@
 
     <!-- Message d'erreur avec petite icône d'alerte -->
     @error($name)
-    <p class="text-red-500 text-[12.5px] mt-1.5 font-medium flex items-center gap-1.5">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-3.5 h-3.5 flex-none">
-            <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
-        </svg>
-        {{ $message }}
-    </p>
+    <x-error/>
     @enderror
 </div>

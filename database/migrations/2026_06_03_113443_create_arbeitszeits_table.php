@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Arbeitszeit;
+use App\Models\Jahr;
 use App\Models\Monat;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -21,11 +23,12 @@ return new class extends Migration
             $table->string('pause');
             $table->string('taetigkeit')->nullable();
             $table->string('notiz')->nullable();
-            $table->string('arbeitStunden');
+            $table->string('arbeit_stunden');
             $table->timestamps();
         });
-        Schema::table('monats', function (Blueprint $table) {
+        Schema::table('arbeitszeits', function (Blueprint $table) {
             $table->foreignIdFor(Monat::class)->constrained()->cascadeOnDelete();
+            $table->foreignIdFor(Jahr::class)->constrained()->cascadeOnDelete();
         });
     }
 
@@ -37,6 +40,7 @@ return new class extends Migration
         Schema::dropIfExists('arbeitszeits');
         Schema::table('monats', function (Blueprint $table) {
             $table->dropForeignIdFor(Monat::class);
+            $table->dropForeignIdFor(Jahr::class);
         });
     }
 };

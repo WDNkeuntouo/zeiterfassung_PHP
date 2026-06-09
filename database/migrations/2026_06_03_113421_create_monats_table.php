@@ -16,13 +16,13 @@ return new class extends Migration
         Schema::create('monats', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
-            $table->string('MonatStunde');
             $table->timestamps();
         });
         Schema::create('jahr_monat', function (Blueprint $table) {
-            $table->primary(['jahr_id', 'monat_id']);
             $table->foreignIdFor(Jahr::class)->constrained()->cascadeOnDelete();
             $table->foreignIdFor(Monat::class)->constrained()->cascadeOnDelete();
+            $table->string('monat_stunden');
+            $table->primary(['jahr_id', 'monat_id']);
         });
     }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ArbeitzeitJahrMonatController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\zeiteingabeController;
 use Illuminate\Support\Facades\Route;
@@ -15,14 +16,18 @@ Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(f
     Route::post('/password/reset', 'onPasswordReset')->name('onPassword.reset');
 });
 
-Route::prefix('timeentry')->name('timeEntry')->controller(zeiteingabeController::class)->group(function () {
-   Route::get('/', 'fillTimeEntry')->name('show');
+Route::prefix('zeiteingabe')->name('zeiteingabe.')->controller(zeiteingabeController::class)->group(function () {
+   Route::get('/', 'fillTimeEntry')->name('einzeigen');
 
 
-   Route::post('/create', 'createTimeEntry')->name('create');
+   Route::post('/create', 'createTimeEntry')->name('erstellen');
 });
 
 
-Route::prefix('year')->name('year.')->controller(\App\Http\Controllers\ArbeitzeitJahrMonatController::class)->group(function () {
-    Route::get('/', 'allYear')->name('show');
+Route::prefix('uebersicht')->name('uebersicht.')->controller(ArbeitzeitJahrMonatController::class)->group(function () {
+    Route::get('/', 'allYear')->name('anzeigen');
+});
+
+Route::prefix('api/arbeitszeiten')->name('arbeitszeiten.')->controller(ArbeitzeitJahrMonatController::class)->group(function () {
+    Route::get('/{jahr}/{monat}', 'workHour')->name('geben');
 });
