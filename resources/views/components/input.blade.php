@@ -10,7 +10,7 @@
 
 <div class="mb-4">
     <!-- Label (Devient rouge s'il y a une erreur) -->
-    <label for="{{ $name }}" class="block text-[13px] font-semibold mb-[7px] @error($name) text-red-600 @else text-[#0a1f4d] @enderror">
+    <label for="{{ $name }}" class="block text-[13px] font-semibold mb-1.75 @error($name) text-red-600 @else text-[#0a1f4d] @enderror">
         {{ $label }}
     </label>
 
@@ -24,7 +24,7 @@
 
         <!-- Icon Slot (Devient rouge clair s'il y a une erreur) -->
         @if($icon)
-            <div class="ml-[14px] flex-none w-[18px] h-[18px] @error($name) text-red-400 @else text-[#516391] @enderror">
+            <div class="ml-3.5 flex-none w-4.5 h-4.5 @error($name) text-red-400 @else text-[#516391] @enderror">
                 {{ $icon }}
             </div>
         @endif
@@ -36,7 +36,12 @@
             placeholder="{{ $placeholder }}"
             value="{{ old($name, $value) }}"
             {{ $attributes->merge(['id' => $name]) }}
-            class="flex-1 bg-transparent border-none outline-none py-[13px] px-[14px] text-[14.5px] w-full @error($name) text-red-600 placeholder-red-300 @else text-[#0a1f4d] placeholder-[#9fb0d4] @enderror"
+            class="flex-1 bg-transparent border-none outline-none py-3.25 px-3.5 text-[14.5px] w-full
+            @error($name)
+            text-red-600 placeholder-red-300
+            @else
+            text-[#0a1f4d] placeholder-[#9fb0d4]
+            @enderror"
         >
     </div>
 

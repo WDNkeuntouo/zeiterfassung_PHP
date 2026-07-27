@@ -1,6 +1,6 @@
 @extends('layouts.base')
 
-@section('title', 'übersicht')
+@section('title', 'Übersicht')
 @section('container')
     <div class="min-h-screen flex flex-col p-6 md:pt-6.5 md:px-10 md:pb-10">
 
@@ -21,8 +21,8 @@
                     <label class="block text-[13px] font-semibold text-[#0a1f4d] mb-1.75">Jahr</label>
                     <select id="yearSelect" onchange="handleYearChange()" class="w-full bg-[#f1f6ff] border border-[#e4ebf7] rounded-[13px] p-3 text-[14.5px] outline-none focus:ring-4 focus:ring-[#e3edff] cursor-pointer">
                         <option value="">Jahr wählen...</option>
-                        @foreach ($jahresDaten as $jahr)
-                            <option value="{{ $jahr['name'] }}">{{ $jahr['name'] }}</option>
+                        @foreach ($yearlyData as $year)
+                            <option value="{{ $year['name'] }}">{{ $year['name'] }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -84,7 +84,7 @@
         </div>
 
         {{-- API error banner --}}
-        <div id="apiErrorBanner" hidden class="bg-red-50 text-red-800 border border-red-200 rounded-[12px] px-5 py-3 text-[13px] mt-6"></div>
+        <div id="apiErrorBanner" hidden class="bg-red-50 text-red-800 border border-red-200 rounded-xl px-5 py-3 text-[13px] mt-6"></div>
 
         {{-- Work entries table --}}
         <div id="workEntriesTable" hidden class="mt-6">
@@ -93,13 +93,13 @@
                     <table class="w-full text-[13px] border-collapse" style="table-layout:fixed">
                         <thead>
                         <tr class="bg-[#f7faff] border-b border-[#e4ebf7]">
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[100px]">Datum</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[75px]">Beginn</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[75px]">Ende</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[75px]">Pause</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[120px]">Ort</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[95px]">Arbeit Std.</th>
-                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-[140px]">Tätigkeit</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-25">Datum</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-18.75">Beginn</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-18.75">Ende</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-18.75">Pause</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-30">Ort</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-23.75">Arbeit Std.</th>
+                            <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider w-35">Tätigkeit</th>
                             <th class="text-left px-4 py-3 text-[11px] font-semibold text-[#516391] uppercase tracking-wider">Notiz</th>
                         </tr>
                         </thead>
@@ -117,21 +117,17 @@
     </div>
 
     <script>
-        // Dataset passed from the controller
-        const yearDataset = @json($jahresDaten);
+        const yearDataset = @json($yearlyData);
 
-        // DOM references — selectors
         const yearSelect  = document.getElementById('yearSelect');
         const monthSelect = document.getElementById('monthSelect');
 
-        // DOM references — state panels
         const emptyState       = document.getElementById('emptyState');
         const yearSummaryCard  = document.getElementById('yearSummaryCard');
         const monthSummaryCard = document.getElementById('monthSummaryCard');
         const workEntriesTable = document.getElementById('workEntriesTable');
         const apiErrorBanner   = document.getElementById('apiErrorBanner');
 
-        // DOM references — dynamic text targets
         const selectedYearLabel  = document.getElementById('selectedYearLabel');
         const annualHoursTotal   = document.getElementById('annualHoursTotal');
         const monthCount         = document.getElementById('monthCount');
@@ -140,7 +136,14 @@
         const workDayCount       = document.getElementById('workDayCount');
         const tableBody          = document.getElementById('tableBody');
 
-        // Triggered when the user picks a year
+
+        const minutesToClock = (totalMinutes) => {
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+        };
+
+
         function handleYearChange() {
             monthSelect.innerHTML = '<option value="">Monat wählen...</option>';
             monthSummaryCard.hidden = true;
@@ -154,12 +157,12 @@
                 emptyState.hidden      = true;
 
                 const selectedYear = yearDataset.find(y => String(y.name) === yearSelect.value);
-                annualHoursTotal.innerText  = selectedYear['jahr_stunden'];
+                annualHoursTotal.innerText  = minutesToClock(selectedYear['yearly_hours']);
                 selectedYearLabel.innerText = selectedYear['name'];
-                monthCount.innerText        = selectedYear['monat'].length;
+                monthCount.innerText        = selectedYear['months'].length;
 
-                if (selectedYear?.monat) {
-                    selectedYear.monat.forEach(m => monthSelect.add(new Option(m.name, m.name)));
+                if (selectedYear?.months) {
+                    selectedYear.months.forEach(m => monthSelect.add(new Option(m.name, m.name)));
                 }
             } else {
                 monthSelect.disabled   = true;
@@ -168,7 +171,6 @@
             }
         }
 
-        // Triggered when the user picks a month
         function handleMonthChange() {
             monthSummaryCard.hidden = true;
             workEntriesTable.hidden = true;
@@ -177,20 +179,19 @@
             if (monthSelect.value !== '') {
                 monthSummaryCard.hidden  = false;
                 selectedMonthLabel.innerText = monthSelect.value;
-
                 const selectedYear = yearDataset.find(y => String(y.name) === yearSelect.value);
                 if (selectedYear) {
-                    const selectedMonth = selectedYear.monat.find(m => m.name === monthSelect.value);
-                    if (selectedMonth) monthlyHoursTotal.innerText = selectedMonth.monat_stunden ?? '—';
+                    const selectedMonth = selectedYear.months.find(m => m.name === monthSelect.value);
+                    console.log(selectedMonth);
+                    if (selectedMonth) monthlyHoursTotal.innerText = minutesToClock(selectedMonth.month_hours) ?? '—';
                 }
 
                 workEntriesTable.hidden = false;
-                fetchWorkEntries(yearSelect.value, monthSelect.value);
+                fetchEntries(yearSelect.value, monthSelect.value);
             }
         }
 
-        // Render skeleton rows while the API call is in flight
-        function showTableSkeleton() {
+        function showSkeletonRows() {
             let skeletonRows = '';
             for (let i = 0; i < 5; i++) {
                 skeletonRows += '<tr class="border-b border-[#f0f4fb]">';
@@ -204,25 +205,22 @@
             tableBody.innerHTML = skeletonRows;
         }
 
-        // Fetch work entries from the API for the selected year and month
-        async function fetchWorkEntries(year, month) {
-            showTableSkeleton();
+        async function fetchEntries(year, month) {
+            showSkeletonRows();
             apiErrorBanner.hidden = true;
 
             try {
-                const response = await fetch(`/api/arbeitszeiten/${encodeURIComponent(year)}/${encodeURIComponent(month)}`);
+                const response = await fetch(`/api/working-times/${encodeURIComponent(year)}/${encodeURIComponent(month)}`);
                 if (!response.ok) throw new Error(`Bitte versuchen Sie es später noch einmal.`);
-                const json = await response.json();
-                renderWorkEntries(json.data ?? json);
+                const result = await response.json();
+                renderEntries(result.data ?? result);
             } catch (error) {
                 apiErrorBanner.hidden       = false;
                 apiErrorBanner.textContent  = 'Fehler beim Laden: ' + error.message;
                 tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-10 text-[#8fa3c8]">Daten konnten nicht geladen werden.</td></tr>`;
             }
         }
-
-        // Render the fetched work entries into the table
-        function renderWorkEntries(entries) {
+        function renderEntries(entries) {
             workDayCount.innerText = entries.length;
 
             if (!entries || entries.length === 0) {
@@ -230,33 +228,34 @@
                 return;
             }
 
-            const emptyCell = `<span class="text-[#b0bcda] italic">Keine Angabe</span>`;
+            const placeholder = `<span class="text-[#b0bcda] italic">Keine Angabe</span>`;
 
             tableBody.innerHTML = entries.map(entry => {
-                const formattedDate = entry.datum
-                    ? new Date(entry.datum).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                const formattedDate = entry.date
+                    ? new Date(entry.date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
                     : '—';
+                const workHoursDisplay = entry.work_hours ? minutesToClock(entry.work_hours) : '00:00';
 
                 return `
             <tr class="border-b border-[#f0f4fb] hover:bg-[#f7faff] transition-colors">
                 <td class="px-4 py-3 font-medium text-[#0a1f4d] whitespace-nowrap">${formattedDate}</td>
-                <td class="px-4 py-3 text-[#0a1f4d] tabular-nums">${entry.beginn || '—'}</td>
-                <td class="px-4 py-3 text-[#0a1f4d] tabular-nums">${entry.ende || '—'}</td>
-                <td class="px-4 py-3 text-[#516391] tabular-nums">${entry.pause || '—'}</td>
+                <td class="px-4 py-3 text-[#0a1f4d] tabular-nums">${entry.start_time || '—'}</td>
+                <td class="px-4 py-3 text-[#0a1f4d] tabular-nums">${entry.end_time || '—'}</td>
+                <td class="px-4 py-3 text-[#516391] tabular-nums">${entry.break_minutes + ' min' || 'Kein'}</td>
                 <td class="px-4 py-3">
                     <span class="inline-flex items-center gap-1.5 bg-[#e8f0fe] text-[#1a56db] text-[12px] font-medium rounded-[7px] px-2.5 py-1">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-                        ${entry.ort || '—'}
+                        ${entry.location || '—'}
                     </span>
                 </td>
                 <td class="px-4 py-3">
                     <span class="inline-flex items-center gap-1.5 bg-[#eaf3de] text-[#3b6d11] text-[12px] font-medium rounded-[7px] px-2.5 py-1">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-3 h-3"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                        ${entry.arbeit_stunden || '0:00'}
+                        ${workHoursDisplay}
                     </span>
                 </td>
-                <td class="px-4 py-3 text-[#2d3f6b]">${entry.taetigkeit || emptyCell}</td>
-                <td class="px-4 py-3 text-[#516391] text-[12.5px]">${entry.notiz || emptyCell}</td>
+                <td class="px-4 py-3 text-[#2d3f6b]">${entry.activity || placeholder}</td>
+                <td class="px-4 py-3 text-[#516391] text-[12.5px]">${entry.note || placeholder}</td>
             </tr>`;
             }).join('');
         }

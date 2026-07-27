@@ -1,8 +1,8 @@
 <?php
 
-use App\Http\Controllers\ArbeitzeitJahrMonatController;
+use App\Http\Controllers\OverviewController;
+use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\zeiteingabeController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/','welcome')->name('welcome');
@@ -16,18 +16,24 @@ Route::prefix('auth')->name('auth.')->controller(AuthController::class)->group(f
     Route::post('/password/reset', 'onPasswordReset')->name('onPassword.reset');
 });
 
-Route::prefix('zeiteingabe')->name('zeiteingabe.')->controller(zeiteingabeController::class)->group(function () {
-   Route::get('/', 'fillTimeEntry')->name('einzeigen');
+Route::prefix('zeiteingabe')->name('zeiteingabe.')->controller(TimeEntryController::class)->group(function () {
+   Route::get('/', 'showTimeEntry')->name('einzeigen');
+   Route::get("/{year}/{month}/{date}",'getWorkEntryByDate')->name('geben');
 
 
    Route::post('/create', 'createTimeEntry')->name('erstellen');
 });
 
 
-Route::prefix('uebersicht')->name('uebersicht.')->controller(ArbeitzeitJahrMonatController::class)->group(function () {
-    Route::get('/', 'allYear')->name('anzeigen');
+Route::prefix('uebersicht')->name('uebersicht.')->controller(OverviewController::class)->group(function () {
+    Route::get('/', 'showAllYears')->name('anzeigen');
+
+//    Route::post('/delete', 'deleteTimeEntry')->name('loacheArbeitszeit');
 });
 
-Route::prefix('api/arbeitszeiten')->name('arbeitszeiten.')->controller(ArbeitzeitJahrMonatController::class)->group(function () {
-    Route::get('/{jahr}/{monat}', 'workHour')->name('geben');
+Route::prefix('api/')->name('arbeitszeiten.')->controller(OverviewController::class)->group(function () {
+    Route::get('working-times/{year}/{month}', 'getWorkHours')->name('geben');
+});
+Route::prefix('api/')->name('workEnrty.')->controller(TimeEntryController::class)->group(function () {
+    Route::delete('zeiteingabe/{year}/{month}/{date}', 'deleteWorkEntry')->name('delete');
 });

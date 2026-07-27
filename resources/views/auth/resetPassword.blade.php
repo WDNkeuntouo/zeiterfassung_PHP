@@ -66,9 +66,9 @@
 @section('infoId', 'success')
 
 @section('content')
-    <div class="bg-[#f1f6ff] border border-[#e3edff] rounded-[14px] p-4 flex gap-[12px] mb-6">
-        <div class="w-[34px] h-[34px] rounded-[10px] bg-[#e3edff] flex items-center justify-center flex-none text-blue-600">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-[18px] h-[18px]">
+    <div class="bg-[#f1f6ff] border border-[#e3edff] rounded-[14px] p-4 flex gap-3 mb-6">
+        <div class="w-8.5 h-8.5 rounded-[10px] bg-[#e3edff] flex items-center justify-center flex-none text-blue-600">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-4.5 h-4.5">
                 <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
             </svg>
         </div>

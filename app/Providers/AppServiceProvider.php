@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Helpers\TimeHelper;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\ViewErrorBag;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -12,6 +14,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
+        $this->app->singleton(TimeHelper::class, fn () => new TimeHelper());
     }
 
     /**

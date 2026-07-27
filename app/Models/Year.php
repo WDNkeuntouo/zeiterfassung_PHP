@@ -6,16 +6,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class Jahr extends Model
+class Year extends Model
 {
+
     use HasFactory;
+
     protected $fillable = [
         'name',
-        'jahr_stunden',
+        'year_hours',
     ];
 
-    public function monats(): BelongsToMany
+    /**
+     * The months that belong to this year.
+     */
+    public function months(): BelongsToMany
     {
-        return $this->belongsToMany(Monat::class, 'jahr_monat')->withPivot('monat_stunden');
+        return $this->belongsToMany(Month::class, 'year_month')->withPivot('month_hours');
     }
 }

@@ -18,14 +18,14 @@ class JahrMonatSeeder extends Seeder
     {
         $daten = [
             2026 => [
-                'jahr_stunden' => 848,
+                'jahr_stunden' => 918,
                 'monate' => [
                     ['name' => 'Januar',    'monat_stunden' => 152],
                     ['name' => 'Februar',   'monat_stunden' => 160],
                     ['name' => 'März',      'monat_stunden' => 148],
                     ['name' => 'April',     'monat_stunden' => 166],
                     ['name' => 'Mai',       'monat_stunden' => 150],
-                    ['name' => 'Juni',      'monat_stunden' => 72],
+                    ['name' => 'Juni',      'monat_stunden' => 142],
                     ['name' => 'Juli',      'monat_stunden' => 0],
                     ['name' => 'August',    'monat_stunden' => 0],
                     ['name' => 'September', 'monat_stunden' => 0],
@@ -33,8 +33,7 @@ class JahrMonatSeeder extends Seeder
                     ['name' => 'November',  'monat_stunden' => 0],
                     ['name' => 'Dezember',  'monat_stunden' => 0],
                 ]
-            ],
-            2025 => [
+            ],2025 => [
                 'jahr_stunden' => 1836,
                 'monate' => [
                     ['name' => 'Januar',    'monat_stunden' => 168],
@@ -105,26 +104,20 @@ class JahrMonatSeeder extends Seeder
         ];
 
         foreach ($daten as $jahrZahl => $jahrData) {
-            // On formate les heures annuelles (ex: 848 -> '0848:00', 1756 -> '1756:00')
-            $jahreStundenFormat = sprintf('%02d:00', $jahrData['jahr_stunden']);
 
-            // 1. updateOrCreate : On cherche l'année, si elle n'existe pas on la crée.
-            // Et on y insère/met à jour nos heures annuelles
             $jahr = Jahr::updateOrCreate(
                 ['name' => $jahrZahl],
-                ['jahr_stunden' => $jahreStundenFormat]
+                ['jahr_stunden' => $jahrData['jahr_stunden'] * 60]
             );
 
             $syncData = [];
 
             foreach ($jahrData['monate'] as $monatData) {
                 $monat = Monat::firstOrCreate(['name' => $monatData['name']]);
-
-                $stundenString = sprintf('%02d:00', $monatData['monat_stunden']);
-                $syncData[$monat->id] = ['monat_stunden' => $stundenString];
+                $syncData[$monat->id] = [
+                    'monat_stunden' => $monatData['monat_stunden'] * 60
+                ];
             }
-
-            // Attache les mois à l'année dans la table pivot
             $jahr->monats()->syncWithoutDetaching($syncData);
         }
     }

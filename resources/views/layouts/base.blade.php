@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'KBIT Business')</title>
 
     @vite('resources/css/app.css')
@@ -13,9 +13,9 @@
 
 <x-sidebar/>
 
-<div class="md:ml-[248px] min-h-screen relative transition-all duration-300">
+<div class="md:ml-62 min-h-screen relative transition-all duration-300">
     @yield('container')
 </div>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 </html>
