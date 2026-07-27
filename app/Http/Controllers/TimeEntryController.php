@@ -134,6 +134,31 @@ class TimeEntryController extends Controller
         }
     }
 
+    public function updateWorkEntry(WorkEntryRequest $request, WorkEntry $workEntry)
+    {
+        $oldWorkEntry = $request->workEntry;
+//        dd($oldWorkEntry, $workEntry);
+        $updateWorkEntry = $request->validated();
+        $start     = Carbon::parse($updateWorkEntry->start_time);
+        $end       = Carbon::parse($updateWorkEntry->end_time);
+        $updateWorkEntry->work_hours = $start->diffInMinutes($end) - (int) $updateWorkEntry->break_minutes;
+        $workEntry->update($updateWorkEntry);
+
+//        $updatedMonthMinutes = WorkEntry::where('year_id', $yearModel->id)
+//            ->where('month_id', $monthModel->id)
+//            ->sum('work_hours');
+
+//        $yearModel->months()->syncWithoutDetaching([
+//            $monthModel->id => ['month_hours' => $updatedMonthMinutes]
+//        ]);
+//        // Recalculate year total from DB
+//        $updatedYearMinutes = WorkEntry::where('year_id', $yearModel->id)
+//            ->sum('work_hours');
+//
+//        $yearModel->update(['year_hours' => $updatedYearMinutes]);
+
+    }
+
     public function deleteWorkEntry(string $year, string $month, string $date)
     {
         try {

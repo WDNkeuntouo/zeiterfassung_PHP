@@ -6,7 +6,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_1fr] gap-8 items-start">
 
             <x-timeEntry.timeEntryForm
-                work-entry=""></x-timeEntry.timeEntryForm>
+                :workEntry="$workEntry"
+                action="Ändern und Speichen"
+                :redirected="url()->previous()"/>
 
             <div class="order-1 lg:order-2">
                 <x-timeEntry.timeSummaryCard

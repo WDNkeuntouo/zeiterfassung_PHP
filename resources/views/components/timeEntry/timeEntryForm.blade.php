@@ -1,4 +1,4 @@
-@props(['title' => 'Erfasste Zeit', 'workEntry', 'dateLabel' => 'erfasst'])
+@props(['title' => 'Erfasste Zeit', 'workEntry' => null, 'dateLabel' => 'erfasst', 'action'=>'Erfassen und Speichern', 'redirected' =>''])
 <div class="form-container-wrapper grid grid-cols-1 gap-6">
     <div class="bg-white border border-[#e4ebf7] rounded-[18px] p-6 md:p-7 shadow-[0_1px_3px_rgba(10,31,77,0.05)] flex flex-col">
         <div class="mb-5">
@@ -22,7 +22,7 @@
             <div>
                 <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Datum</label>
                 <x-input type="date" name="date" id="inputDate"
-                         value="{{ old('date') }}"
+                         value="{{ $workEntry->date ?? old('date') }}"
                          min="{{ now()->startOfMonth()->format('Y-m-d') }}"
                          max="{{ now()->format('Y-m-d') }}"/>
             </div>
@@ -31,17 +31,17 @@
                 <div>
                     <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Beginn</label>
                     <x-input type="time" name="start_time" id="inputStartTime"
-                             value="{{ old('start_time') }}"/>
+                             value="{{ $workEntry->start_time ?? old('start_time') }}"/>
                 </div>
                 <div>
                     <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Ende</label>
                     <x-input type="time" name="end_time" id="inputEndTime"
-                             value="{{ old('end_time') }}" />
+                             value="{{ $workEntry->end_time ?? old('end_time') }}" />
                 </div>
                 <div>
                     <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Pause (Min.)</label>
                     <x-input type="number" name="break_minutes" id="inputBreakMinutes"
-                             value="{{ old('break_minutes') }}"
+                             value="{{ $workEntry->break_minutes ?? old('break_minutes') }}"
                              min="0" placeholder="60" />
                 </div>
             </div>
@@ -50,38 +50,46 @@
                 <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Arbeitsort</label>
                 <select name="location" id="inputLocation"
                         class="w-full bg-[#f1f6ff] border rounded-[13px] p-3 text-[14.5px] outline-none focus:ring-4 focus:ring-[#e3edff] cursor-pointer {{ $errors->has('location') ? 'border-red-400 bg-red-50' : 'border-[#e4ebf7]' }}">
-                    <option value="" disabled {{ old('location') ? '' : 'selected' }}>Ort wählen...</option>
-                    <option value="Office" {{ old('location') === 'Office' ? 'selected' : '' }}>🏢 Büro</option>
-                    <option value="Homeoffice" {{ old('location') === 'Homeoffice' ? 'selected' : '' }}>🏠 Homeoffice</option>
-                    <option value="Remote" {{ old('location') === 'Remote' ? 'selected' : '' }}>🌍 Remote</option>
+                    <option value="" disabled {{ $workEntry->location ?? old('location') ? '' : 'selected' }}>Ort wählen...</option>
+                    <option value="Office" {{ $workEntry->location ?? old('location') === 'Office' ? 'selected' : '' }}>🏢 Büro</option>
+                    <option value="Homeoffice" {{ $workEntry->location ?? old('location') === 'Homeoffice' ? 'selected' : '' }}>🏠 Homeoffice</option>
+                    <option value="Remote" {{ $workEntry->location ?? old('location') === 'Remote' ? 'selected' : '' }}>🌍 Remote</option>
                 </select>
             </div>
 
             <div>
                 <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Projekt / Tätigkeit</label>
                 <x-input type="text" name="activity" id="inputActivity"
-                         value="{{ old('activity') }}"
+                         value="{{ $workEntry->activity ?? old('activity') }}"
                          placeholder="z. B. CRM-Implementierung" />
             </div>
 
             <div>
                 <label class="block text-[13px] font-semibold mb-1.75 text-[#0a1f4d]">Notiz (optional)</label>
                 <textarea id="inputNote" name="note" rows="3"
-                          class="w-full bg-[#f1f6ff] border rounded-[13px] p-3 text-[14.5px] outline-none focus:ring-4 focus:ring-[#e3edff] {{ $errors->has('note') ? 'border-red-400 bg-red-50' : 'border-[#e4ebf7]' }}">{{ old('note') }}</textarea>
+                          class="w-full bg-[#f1f6ff] border rounded-[13px] p-3 text-[14.5px] outline-none focus:ring-4 focus:ring-[#e3edff] {{ $errors->has('note') ? 'border-red-400 bg-red-50' : 'border-[#e4ebf7]' }}">{{ $workEntry->note ?? old('note') }}</textarea>
             </div>
 
             <div class="flex justify-end gap-3 border-t border-[#e4ebf7] pt-4">
-                <button type="button" id="cancelButton" onclick="cancelEdit()"
-                        class="px-5 py-3 rounded-xl font-semibold text-[14px] text-[#516391] bg-white border border-[#e4ebf7] hover:bg-[#f1f6ff] transition-colors">
-                    Abbrechen
+                <button type="button" id="cancelButton" onclick="cancelEdit('{{$redirected}}')"
+                        class="px-5 py-3 rounded-xl font-semibold text-[14px] text-[#516391] bg-white border border-[#e4ebf7] hover:bg-[#f1f6ff] transition-colors">Abbrechen
                 </button>
-                <x-button title="Erfassen & speichern" type="submit" />
+                <x-button title="{{$action}}" type="submit" />
             </div>
         </form>
     </div>
 </div>
 
 <script>
+
+    function cancelEdit(redirected) {
+        if(redirected){
+            window.location.href = redirected;
+        }else{
+            location.reload();
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const alert = document.getElementById('@yield('infoId')');
         if (alert) {
@@ -108,8 +116,6 @@
 
         const padToTwoDigits = (n) => String(n).padStart(2, '0');
 
-
-
         function getCurrentLocalDateTime() {
 
             const now = new Date();
@@ -129,8 +135,6 @@
         function updateCalculatedHours() {
 
             if (!calculatedHoursDisplay) return;
-
-
 
             const startValue = startTimeInput ? startTimeInput.value : '';
 

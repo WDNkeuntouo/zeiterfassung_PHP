@@ -22,13 +22,13 @@ Route::prefix('zeiteingabe')->name('zeiteingabe.')->controller(TimeEntryControll
 
 
    Route::post('/create', 'createTimeEntry')->name('erstellen');
+   Route::post('/update', 'updateTimeEntry')->name('update');
 });
 
 
 Route::prefix('uebersicht')->name('uebersicht.')->controller(OverviewController::class)->group(function () {
     Route::get('/', 'showAllYears')->name('anzeigen');
 
-//    Route::post('/delete', 'deleteTimeEntry')->name('loacheArbeitszeit');
 });
 
 Route::prefix('api/')->name('arbeitszeiten.')->controller(OverviewController::class)->group(function () {
